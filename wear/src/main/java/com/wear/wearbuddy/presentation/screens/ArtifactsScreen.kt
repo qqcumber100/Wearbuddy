@@ -180,7 +180,9 @@ internal fun ArtifactRow(
                 Text(
                     file.name,
                     style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
+                    // 长文件名换行完整显示，避免在工作区/产物列表里被单行截断。
+                    softWrap = true,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(

@@ -163,6 +163,7 @@ data class UiState(
     val language: String = CloudSettings.LANG_ZH,
     val fontScale: String = CloudSettings.FONT_STANDARD,
     val historyTimeoutSeconds: Int = CloudSettings.DEFAULT_HISTORY_TIMEOUT_SECONDS,
+    val workspaceSort: String = CloudSettings.SORT_NAME_ASC,
     val ttsEnabled: Boolean = false,
     val hapticsEnabled: Boolean = true,
     // 登录表单
@@ -195,6 +196,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             language = settings.language,
             fontScale = settings.fontScale,
             historyTimeoutSeconds = settings.historyTimeoutSeconds,
+            workspaceSort = settings.workspaceSort,
             ttsEnabled = settings.ttsEnabled,
             hapticsEnabled = settings.hapticsEnabled,
             autoCheckin = settings.autoCheckin,
@@ -920,12 +922,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _ui.update { prev -> UiState(onboardingCompleted = prev.onboardingCompleted,
                 themeColor = settings.themeColor, language = settings.language,
                 fontScale = settings.fontScale, historyTimeoutSeconds = settings.historyTimeoutSeconds,
+                workspaceSort = settings.workspaceSort,
                 ttsEnabled = settings.ttsEnabled,
                 hapticsEnabled = settings.hapticsEnabled, projects = projectStore.load()) }
             candidate.themeColor = _ui.value.themeColor
             candidate.language = _ui.value.language
             candidate.fontScale = _ui.value.fontScale
             candidate.historyTimeoutSeconds = _ui.value.historyTimeoutSeconds
+            candidate.workspaceSort = _ui.value.workspaceSort
             settings = candidate
             loginSettings = null
         }
@@ -976,6 +980,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setHistoryTimeout(seconds: Int) {
         settings.historyTimeoutSeconds = seconds
         _ui.update { it.copy(historyTimeoutSeconds = settings.historyTimeoutSeconds) }
+    }
+
+    /** 设置工作区目录排序方式，持久保存，浏览工作区时立即生效。 */
+    fun setWorkspaceSort(mode: String) {
+        settings.workspaceSort = mode
+        _ui.update { it.copy(workspaceSort = mode) }
     }
 
     fun setTtsEnabled(enabled: Boolean) {

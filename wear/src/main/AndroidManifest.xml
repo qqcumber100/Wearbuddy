@@ -68,6 +68,14 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Shizuku 通过此 provider 把 binder 注入本进程；权限属性用于防止普通应用仿冒访问。 -->
+        <provider android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
         <activity android:name=".presentation.HtmlPreviewActivity" android:exported="false" />
         <activity android:name=".presentation.FilePickerActivity" android:exported="false" />
 

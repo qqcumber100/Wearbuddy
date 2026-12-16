@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Sort
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
 import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import androidx.compose.runtime.Composable
@@ -28,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +44,8 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import com.wear.wearbuddy.data.Artifact
+import com.wear.wearbuddy.data.CloudSettings
+import com.wear.wearbuddy.data.SandboxEntry
 import com.wear.wearbuddy.presentation.BackEdgeButton
 import com.wear.wearbuddy.presentation.EmptyHint
 import com.wear.wearbuddy.presentation.LocalStrings
@@ -165,8 +169,30 @@ fun WorkspaceScreen(actions: AppViewModel, modifier: Modifier = Modifier) {
                     EmptyHint(s.workspaceEmpty, modifier = Modifier.fillMaxWidth())
                 }
             } else {
-                val dirs = ws.entries.filter { it.isDir }
-                val files = ws.entries.filterNot { it.isDir }
+                // 排序切换按钮：点按在「名称↑ → 名称↓ → 大小↓ → 大小↑」之间循环，并持久保存。
+                item(key = "sort") {
+                    FilledTonalButton(
+                        onClick = {
+                            haptic()
+                            val cycle = CloudSettings.WORKSPACE_SORT_CYCLE
+                            val next = cycle[(cycle.indexOf(state.workspaceSort) + 1) % cycle.size]
+                            actions.setWorkspaceSort(next)
+                        },
+                        modifier = Modifier.fillMaxWidth().testTag("workspace-sort"),
+                        transformation = null
+                    ) {
+                        Icon(
+                            Icons.Rounded.Sort,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("${s.workspaceSort}: ${sortLabel(state.workspaceSort, s)}", maxLines = 1)
+                    }
+                }
+                val comparator = workspaceComparator(state.workspaceSort)
+                val dirs = ws.entries.filter { it.isDir }.sortedWith(comparator)
+                val files = ws.entries.filterNot { it.isDir }.sortedWith(comparator)
                 items(dirs, key = { "dir:" + it.path }) { entry ->
                     DirectoryRow(entry.name, onClick = {
                         haptic()
@@ -188,6 +214,24 @@ fun WorkspaceScreen(actions: AppViewModel, modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+/** 排序按钮上显示的当前方式文案。 */
+private fun sortLabel(mode: String, s: com.wear.wearbuddy.presentation.LocalizedStrings): String = when (mode) {
+    CloudSettings.SORT_NAME_DESC -> s.sortNameDesc
+    CloudSettings.SORT_SIZE_DESC -> s.sortSizeDesc
+    CloudSettings.SORT_SIZE_ASC -> s.sortSizeAsc
+    else -> s.sortNameAsc
+}
+
+/** 按所选方式构造比较器：目录与文件都会按名称或大小排序。 */
+private fun workspaceComparator(mode: String): Comparator<SandboxEntry> = when (mode) {
+    CloudSettings.SORT_NAME_DESC -> compareByDescending<SandboxEntry> { it.name.lowercase() }
+    CloudSettings.SORT_SIZE_DESC -> compareByDescending<SandboxEntry> { it.size }
+        .thenBy { it.name.lowercase() }
+    CloudSettings.SORT_SIZE_ASC -> compareBy<SandboxEntry> { it.size }
+        .thenBy { it.name.lowercase() }
+    else -> compareBy<SandboxEntry> { it.name.lowercase() }
 }
 
 /** 目录行：文件夹图标 + 名称，整行可点击进入。 */
@@ -218,7 +262,9 @@ private fun DirectoryRow(name: String, onClick: () -> Unit) {
                 name,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
-                maxLines = 2,
+                // 长目录名换行完整显示，不再单行/双行截断。
+                softWrap = true,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )

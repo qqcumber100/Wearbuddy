@@ -94,6 +94,15 @@ class CloudSettings(context: Context, val profileId: String = AccountStore.activ
         set(value) = prefs.edit().putInt(KEY_HISTORY_TIMEOUT,
             value.coerceIn(MIN_HISTORY_TIMEOUT_SECONDS, MAX_HISTORY_TIMEOUT_SECONDS)).apply()
 
+    /**
+     * 工作区目录内文件 / 子目录的排序方式。可在浏览工作区时循环切换，并持久保存。
+     * 取值见 [SORT_NAME_ASC] 等常量。
+     */
+    var workspaceSort: String
+        get() = prefs.getString(KEY_WORKSPACE_SORT, SORT_NAME_ASC).orEmpty()
+            .ifBlank { SORT_NAME_ASC }
+        set(value) = prefs.edit().putString(KEY_WORKSPACE_SORT, value).apply()
+
     /** 朗读设置：任务完成后朗读结果。 */
     var ttsEnabled: Boolean
         get() = prefs.getBoolean(KEY_TTS, false)
@@ -212,6 +221,15 @@ class CloudSettings(context: Context, val profileId: String = AccountStore.activ
         const val MIN_HISTORY_TIMEOUT_SECONDS = 10
         const val MAX_HISTORY_TIMEOUT_SECONDS = 300
 
+        // 工作区排序方式
+        const val SORT_NAME_ASC = "name_asc"
+        const val SORT_NAME_DESC = "name_desc"
+        const val SORT_SIZE_DESC = "size_desc"
+        const val SORT_SIZE_ASC = "size_asc"
+
+        /** 循环切换顺序：名称升序 → 名称降序 → 大小降序 → 大小升序。 */
+        val WORKSPACE_SORT_CYCLE = listOf(SORT_NAME_ASC, SORT_NAME_DESC, SORT_SIZE_DESC, SORT_SIZE_ASC)
+
         private const val KEY_BASE_URL = "base_url"
         private const val KEY_LOGGED_IN = "logged_in"
         private const val KEY_ACCOUNT = "account_hint"
@@ -224,6 +242,7 @@ class CloudSettings(context: Context, val profileId: String = AccountStore.activ
         private const val KEY_LANGUAGE = "language"
         private const val KEY_FONT_SCALE = "font_scale"
         private const val KEY_HISTORY_TIMEOUT = "history_timeout_seconds"
+        private const val KEY_WORKSPACE_SORT = "workspace_sort"
         private const val KEY_TTS = "tts_enabled"
         private const val KEY_HAPTICS = "haptics_enabled"
     }

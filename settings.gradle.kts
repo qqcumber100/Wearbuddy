@@ -19,6 +19,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Shizuku 官方仓库（api / provider 同时也在 Maven Central，此处作为兜底）。
+        maven { url = uri("https://maven.rikka.app/") }
     }
 }
 

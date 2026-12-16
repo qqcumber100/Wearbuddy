@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Apps
@@ -81,6 +82,7 @@ import com.wear.wearbuddy.presentation.BackEdgeButton
 import com.wear.wearbuddy.presentation.LocalStrings
 import com.wear.wearbuddy.presentation.SectionCard
 import com.wear.wearbuddy.presentation.SettingRow
+import com.wear.wearbuddy.presentation.ShizukuGrantControl
 import com.wear.wearbuddy.presentation.TaskNotifications
 import com.wear.wearbuddy.presentation.formatPoints
 import com.wear.wearbuddy.presentation.maskPhone
@@ -196,6 +198,10 @@ internal fun SettingsContent(state: UiState, actions: AppViewModel, modifier: Mo
                         value = historyTimeoutName(state.historyTimeoutSeconds))
                 }
                 item {
+                    Preference(s.workspaceSort, { dialog = "sort" }, icon = Icons.Rounded.Sort,
+                        value = workspaceSortName(state.workspaceSort))
+                }
+                item {
                     Preference(s.taskCompleteNotifications, {
                         notifications.createChannel(state.language)
                         if (notifications.shouldRequestPermission()) {
@@ -228,6 +234,7 @@ internal fun SettingsContent(state: UiState, actions: AppViewModel, modifier: Mo
                 item { Preference(s.sessionsTitle, { actions.openSessions() }, icon = Icons.Rounded.History) }
                 item { Preference(s.agentsTitle, { actions.openAgents() }, icon = Icons.Rounded.SmartToy) }
                 item { Preference(s.storageSetting, { actions.openStorage() }, icon = Icons.Rounded.Storage) }
+                item { Preference(s.shizukuSetting, { dialog = "shizuku" }, icon = Icons.Rounded.Folder) }
                 item {
                     Button(
                         onClick = actions::openCloudTools,
@@ -339,6 +346,41 @@ internal fun SettingsContent(state: UiState, actions: AppViewModel, modifier: Mo
             onDismiss = { dialog = null }
         )
 
+        "sort" -> OptionDialog(
+            title = s.workspaceSort,
+            options = listOf(
+                s.sortNameAsc to CloudSettings.SORT_NAME_ASC,
+                s.sortNameDesc to CloudSettings.SORT_NAME_DESC,
+                s.sortSizeDesc to CloudSettings.SORT_SIZE_DESC,
+                s.sortSizeAsc to CloudSettings.SORT_SIZE_ASC
+            ),
+            current = state.workspaceSort,
+            onPick = {
+                actions.setWorkspaceSort(it)
+                dialog = null
+            },
+            onDismiss = { dialog = null }
+        )
+
+        "shizuku" -> AlertDialog(
+            visible = true,
+            onDismissRequest = { dialog = null },
+            title = { Text(s.shizukuSetting, textAlign = TextAlign.Center) },
+            edgeButton = { BackEdgeButton { dialog = null } },
+            content = {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            s.shizukuGrantedHint,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        ShizukuGrantControl(onGranted = {}, modifier = Modifier.fillMaxWidth())
+                    }
+                }
+            }
+        )
+
     }
 }
 
@@ -362,6 +404,17 @@ private fun historyTimeoutName(seconds: Int): String =
 
 /** 供设置页选择的常用超时档位，均落在 CloudSettings 允许范围内。 */
 private val HISTORY_TIMEOUT_OPTIONS = listOf(15, 30, 60, 120, 300)
+
+@Composable
+private fun workspaceSortName(mode: String): String {
+    val s = LocalStrings.current
+    return when (mode) {
+        CloudSettings.SORT_NAME_DESC -> s.sortNameDesc
+        CloudSettings.SORT_SIZE_DESC -> s.sortSizeDesc
+        CloudSettings.SORT_SIZE_ASC -> s.sortSizeAsc
+        else -> s.sortNameAsc
+    }
+}
 
 /** 未登录时的引导卡片。 */
 @Composable

@@ -96,6 +96,9 @@ dependencies {
     implementation(libs.material.icons.extended)
     // viewModel() 组合函数
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    // Shizuku：部分手表系统设置无存储权限条目时，借助 adb shell 权限访问全部文件
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.junit)

@@ -65,6 +65,11 @@ interface LocalizedStrings {
     val workspaceLoadFailed: String
     val workspaceParent: String
     val workspaceUpLevel: String
+    val workspaceSort: String
+    val sortNameAsc: String
+    val sortNameDesc: String
+    val sortSizeDesc: String
+    val sortSizeAsc: String
     // 输入页（发消息）
     val composeTitle: String
     val messageLabel: String
@@ -105,6 +110,16 @@ interface LocalizedStrings {
     val hapticsSetting: String
     val storageSetting: String
     val storagePermissionAction: String
+    val shizukuSetting: String
+    val shizukuGrantAction: String
+    val shizukuWorking: String
+    val shizukuRequesting: String
+    val shizukuGranted: String
+    val shizukuGrantedHint: String
+    val shizukuDenied: String
+    val shizukuFailed: String
+    val shizukuNotInstalled: String
+    val shizukuNeedAuth: String
     val historyTimeoutSetting: String
     // 会话管理 / Agent / 签到
     val sessionsTitle: String
@@ -268,6 +283,11 @@ private object ZhStrings : LocalizedStrings {
     override val workspaceLoadFailed = "目录读取失败"
     override val workspaceParent = "上一级"
     override val workspaceUpLevel = "已到顶层"
+    override val workspaceSort = "排序"
+    override val sortNameAsc = "名称 ↑"
+    override val sortNameDesc = "名称 ↓"
+    override val sortSizeDesc = "大小 ↓"
+    override val sortSizeAsc = "大小 ↑"
     override val composeTitle = "发消息"
     override val messageLabel = "消息"
     override val messageHint = "输入消息"
@@ -305,6 +325,16 @@ private object ZhStrings : LocalizedStrings {
     override val hapticsSetting = "触感反馈"
     override val storageSetting = "存储空间"
     override val storagePermissionAction = "授权浏览手表文件"
+    override val shizukuSetting = "Shizuku 文件访问"
+    override val shizukuGrantAction = "借助 Shizuku 授权全部文件"
+    override val shizukuWorking = "正在授权…"
+    override val shizukuRequesting = "正在请求 Shizuku 授权…"
+    override val shizukuGranted = "已获得全部文件访问"
+    override val shizukuGrantedHint = "部分手表系统设置里没有应用权限条目，可安装并启动 Shizuku 后，借助它的 shell 权限为本应用授予全部文件访问。"
+    override val shizukuDenied = "Shizuku 授权被拒绝"
+    override val shizukuFailed = "Shizuku 授权失败"
+    override val shizukuNotInstalled = "未检测到 Shizuku，请先安装并启动"
+    override val shizukuNeedAuth = "请在 Shizuku 中授权本应用"
     override val historyTimeoutSetting = "历史加载超时"
     override val sessionsTitle = "会话管理"
     override val sessionsEmpty = "还没有云端会话"
@@ -472,6 +502,11 @@ private object EnStrings : LocalizedStrings {
     override val workspaceLoadFailed = "Couldn't read folder"
     override val workspaceParent = "Parent folder"
     override val workspaceUpLevel = "Top level"
+    override val workspaceSort = "Sort"
+    override val sortNameAsc = "Name ↑"
+    override val sortNameDesc = "Name ↓"
+    override val sortSizeDesc = "Size ↓"
+    override val sortSizeAsc = "Size ↑"
     override val composeTitle = "Send message"
     override val messageLabel = "Message"
     override val messageHint = "Enter message"
@@ -509,6 +544,16 @@ private object EnStrings : LocalizedStrings {
     override val hapticsSetting = "Haptics"
     override val storageSetting = "Storage"
     override val storagePermissionAction = "Allow storage access"
+    override val shizukuSetting = "Shizuku file access"
+    override val shizukuGrantAction = "Grant all files via Shizuku"
+    override val shizukuWorking = "Granting…"
+    override val shizukuRequesting = "Requesting Shizuku access…"
+    override val shizukuGranted = "All-files access granted"
+    override val shizukuGrantedHint = "Some watches have no app permission screen in Settings. Install and start Shizuku, then use its shell permission to grant this app all-files access."
+    override val shizukuDenied = "Shizuku access denied"
+    override val shizukuFailed = "Shizuku grant failed"
+    override val shizukuNotInstalled = "Shizuku not detected. Install and start it first."
+    override val shizukuNeedAuth = "Authorize this app in Shizuku"
     override val historyTimeoutSetting = "History load timeout"
     override val sessionsTitle = "Sessions"
     override val sessionsEmpty = "No cloud sessions yet"

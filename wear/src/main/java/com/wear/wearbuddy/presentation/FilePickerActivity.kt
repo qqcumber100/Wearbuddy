@@ -322,13 +322,20 @@ private fun LocalFilePicker(
                         Text(if (imagesOnly) { if (zh) "选择图片" else "Choose image" } else LocalStrings.current.chooseFile)
                     }
                 }
-                // 未授权时常驻一个按钮，可随时调起系统权限申请（不再一次拒绝就关闭选择器）。
+                // 未授权时常驻按钮：系统权限申请 + Shizuku 授权（部分手表设置里没有权限条目）。
                 if (!granted) {
                     item {
                         FilledTonalButton(
                             onClick = { haptic(); requestAccess() },
                             modifier = Modifier.fillMaxWidth()
                         ) { Text(LocalStrings.current.storagePermissionAction) }
+                    }
+                    item {
+                        ShizukuGrantControl(
+                            onGranted = { reload++ },
+                            modifier = Modifier.fillMaxWidth(),
+                            compact = true
+                        )
                     }
                 }
                 if (folder != null) {
