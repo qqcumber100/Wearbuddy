@@ -232,11 +232,41 @@ private fun LocalFilePicker(
         contentColor = Color.White,
         iconColor = Color(0xFFEAC477)
     )
+    // 从系统权限页返回后只重新检测授权状态，不再直接关闭选择器：
+    // 未授权时保留界面并显示「授权浏览手表文件」按钮，用户可反复调起系统权限申请。
     fun accessResult() {
-        if (hasPickerAccess(context, imagesOnly)) reload++ else onCancel()
+        reload++
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { accessResult() }
     val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { accessResult() }
+
+    /**
+     * 调起系统权限申请：图片 / 低版本走运行时权限；高版本文件访问走系统「所有文件」授权页，
+     * 并依次尝试应用专属与全局页面，兼容只有其中一种实现的 Watch OS。
+     */
+    fun requestAccess() {
+        if (imagesOnly || Build.VERSION.SDK_INT < 30) {
+            permission.launch(imagePermissions())
+            return
+        }
+        settingsUnavailable = false
+        val intents = listOf(
+            Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                Uri.fromParts("package", context.packageName, null)),
+            Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+        )
+        for (intent in intents) {
+            try {
+                settings.launch(intent)
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Some watches only implement the global all-files screen.
+            } catch (_: SecurityException) {
+                // The vendor may not export its app-specific screen.
+            }
+        }
+        settingsUnavailable = true
+    }
     val listing by key(folder, revision, reload, settingsUnavailable) {
         produceState<FolderListing?>(null) {
             if (granted || settingsUnavailable) {
@@ -257,27 +287,12 @@ private fun LocalFilePicker(
         haptic()
         selection = ArrayList(if (uri in selection) selection - uri else selection + uri)
     }
-    // Returning from system settings also resumes the activity. Only launch once per visit.
+    // Returning from system settings also resumes the activity. Only auto-launch once per visit;
+    // after that the user can re-trigger the system permission request with the visible button.
     LaunchedEffect(Unit) {
         if (granted || requested) return@LaunchedEffect
         requested = true
-        if (imagesOnly || Build.VERSION.SDK_INT < 30) {
-            permission.launch(imagePermissions())
-            return@LaunchedEffect
-        }
-        val intents = listOf(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-            Uri.fromParts("package", context.packageName, null)), Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
-        for (intent in intents) {
-            try {
-                settings.launch(intent)
-                return@LaunchedEffect
-            } catch (_: ActivityNotFoundException) {
-                // Some watches only implement the global all-files screen.
-            } catch (_: SecurityException) {
-                // The vendor may not export its app-specific screen.
-            }
-        }
-        settingsUnavailable = true
+        requestAccess()
     }
     BackHandler { goBack() }
     // Never snap the dismissed picker back into view while the activity is finishing.
@@ -305,6 +320,15 @@ private fun LocalFilePicker(
                 item {
                     ListHeader {
                         Text(if (imagesOnly) { if (zh) "选择图片" else "Choose image" } else LocalStrings.current.chooseFile)
+                    }
+                }
+                // 未授权时常驻一个按钮，可随时调起系统权限申请（不再一次拒绝就关闭选择器）。
+                if (!granted) {
+                    item {
+                        FilledTonalButton(
+                            onClick = { haptic(); requestAccess() },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(LocalStrings.current.storagePermissionAction) }
                     }
                 }
                 if (folder != null) {

@@ -162,6 +162,7 @@ data class UiState(
     val themeColor: String = CloudSettings.THEME_BLUE,
     val language: String = CloudSettings.LANG_ZH,
     val fontScale: String = CloudSettings.FONT_STANDARD,
+    val historyTimeoutSeconds: Int = CloudSettings.DEFAULT_HISTORY_TIMEOUT_SECONDS,
     val ttsEnabled: Boolean = false,
     val hapticsEnabled: Boolean = true,
     // 登录表单
@@ -193,6 +194,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             themeColor = settings.themeColor,
             language = settings.language,
             fontScale = settings.fontScale,
+            historyTimeoutSeconds = settings.historyTimeoutSeconds,
             ttsEnabled = settings.ttsEnabled,
             hapticsEnabled = settings.hapticsEnabled,
             autoCheckin = settings.autoCheckin,
@@ -917,11 +919,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             profileJob?.cancel()
             _ui.update { prev -> UiState(onboardingCompleted = prev.onboardingCompleted,
                 themeColor = settings.themeColor, language = settings.language,
-                fontScale = settings.fontScale, ttsEnabled = settings.ttsEnabled,
+                fontScale = settings.fontScale, historyTimeoutSeconds = settings.historyTimeoutSeconds,
+                ttsEnabled = settings.ttsEnabled,
                 hapticsEnabled = settings.hapticsEnabled, projects = projectStore.load()) }
             candidate.themeColor = _ui.value.themeColor
             candidate.language = _ui.value.language
             candidate.fontScale = _ui.value.fontScale
+            candidate.historyTimeoutSeconds = _ui.value.historyTimeoutSeconds
             settings = candidate
             loginSettings = null
         }
@@ -966,6 +970,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setFontScale(scale: String) {
         settings.fontScale = scale
         _ui.update { it.copy(fontScale = scale) }
+    }
+
+    /** 调整会话历史加载超时（秒）。仓库与网络客户端都从设置读取，下次回放即生效。 */
+    fun setHistoryTimeout(seconds: Int) {
+        settings.historyTimeoutSeconds = seconds
+        _ui.update { it.copy(historyTimeoutSeconds = settings.historyTimeoutSeconds) }
     }
 
     fun setTtsEnabled(enabled: Boolean) {

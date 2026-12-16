@@ -84,6 +84,16 @@ class CloudSettings(context: Context, val profileId: String = AccountStore.activ
         get() = prefs.getString(KEY_FONT_SCALE, FONT_STANDARD).orEmpty().ifBlank { FONT_STANDARD }
         set(value) = prefs.edit().putString(KEY_FONT_SCALE, value).apply()
 
+    /**
+     * 会话历史加载超时（秒）。网络慢或历史很长时，ACP 回放可能超过默认值；
+     * 允许在设置里调大，避免历史一直加载不出来。有效范围 [MIN_HISTORY_TIMEOUT_SECONDS, MAX_HISTORY_TIMEOUT_SECONDS]。
+     */
+    var historyTimeoutSeconds: Int
+        get() = prefs.getInt(KEY_HISTORY_TIMEOUT, DEFAULT_HISTORY_TIMEOUT_SECONDS)
+            .coerceIn(MIN_HISTORY_TIMEOUT_SECONDS, MAX_HISTORY_TIMEOUT_SECONDS)
+        set(value) = prefs.edit().putInt(KEY_HISTORY_TIMEOUT,
+            value.coerceIn(MIN_HISTORY_TIMEOUT_SECONDS, MAX_HISTORY_TIMEOUT_SECONDS)).apply()
+
     /** 朗读设置：任务完成后朗读结果。 */
     var ttsEnabled: Boolean
         get() = prefs.getBoolean(KEY_TTS, false)
@@ -197,6 +207,11 @@ class CloudSettings(context: Context, val profileId: String = AccountStore.activ
         const val FONT_STANDARD = "standard"
         const val FONT_LARGE = "large"
 
+        /** 历史加载超时的默认值与可调范围（秒）。默认 30 秒，最长 5 分钟。 */
+        const val DEFAULT_HISTORY_TIMEOUT_SECONDS = 30
+        const val MIN_HISTORY_TIMEOUT_SECONDS = 10
+        const val MAX_HISTORY_TIMEOUT_SECONDS = 300
+
         private const val KEY_BASE_URL = "base_url"
         private const val KEY_LOGGED_IN = "logged_in"
         private const val KEY_ACCOUNT = "account_hint"
@@ -208,6 +223,7 @@ class CloudSettings(context: Context, val profileId: String = AccountStore.activ
         private const val KEY_THEME_COLOR = "theme_color"
         private const val KEY_LANGUAGE = "language"
         private const val KEY_FONT_SCALE = "font_scale"
+        private const val KEY_HISTORY_TIMEOUT = "history_timeout_seconds"
         private const val KEY_TTS = "tts_enabled"
         private const val KEY_HAPTICS = "haptics_enabled"
     }

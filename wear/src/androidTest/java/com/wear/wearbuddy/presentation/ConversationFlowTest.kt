@@ -54,10 +54,9 @@ class ConversationFlowTest {
             compose.waitForIdle()
             compose.runOnIdle { assertEquals(Overlay.Compose(null), vm.ui.value.overlay) }
             compose.waitUntil(5000) { compose.onAllNodesWithText("粘贴").fetchSemanticsNodes().isNotEmpty() }
-            for (label in listOf("图片", "文件", "粘贴")) compose.onNodeWithText(label).assertIsDisplayed()
+            for (label in listOf("图片", "文件", "粘贴", "换行")) compose.onNodeWithText(label).assertIsDisplayed()
             compose.onAllNodes(hasScrollAction() and hasAnyDescendant(hasText("粘贴"))).onLast().performTouchInput { swipeUp() }
             compose.onNodeWithText("语音输入").assertDoesNotExist()
-            compose.onNodeWithText("换行").assertDoesNotExist()
             compose.onNodeWithText("发送").assertIsDisplayed().assertIsNotEnabled()
             compose.runOnIdle { assertEquals(Overlay.Compose(null), vm.ui.value.overlay); vm.closeOverlay() }
             compose.onNodeWithContentDescription("选择模型").performClick()

@@ -1,5 +1,6 @@
 package com.wear.wearbuddy.presentation.screens
 
+import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,10 +41,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -56,6 +61,7 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
+import androidx.wear.compose.material3.LinearProgressIndicator
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
@@ -268,14 +274,10 @@ private fun TaskConversation(
             // 对话消息
             if (loadingEmptyHistory) {
                 item {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 18.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(modifier = Modifier.size(22.dp))
-                    }
+                    HistoryLoadingProgress(
+                        timeoutSeconds = state.historyTimeoutSeconds,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             } else if (waitingForFirstMessage) {
                 item {
@@ -425,6 +427,44 @@ private fun TaskConversation(
             onOpenInput = { actions.openCompose(task.id) },
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = ChatControlsBottomInset),
             enabled = !state.busy && (task.status != TaskStatus.WORKING || state.history.isNotEmpty())
+        )
+    }
+}
+
+/**
+ * 会话历史加载进度可视化。
+ * 历史回放没有服务端字节进度，按配置的超时时间做一条平滑推进的进度条：
+ * 从 0 逐步逼近上限，让用户在手表上能直观看到「正在加载」而非卡住；
+ * 超过超时后停在等待区间，配合上方的「会话暂未同步，正在重连」重试按钮。
+ */
+@Composable
+private fun HistoryLoadingProgress(timeoutSeconds: Int, modifier: Modifier = Modifier) {
+    val s = LocalStrings.current
+    val startAt = remember { SystemClock.elapsedRealtime() }
+    val totalMs = (timeoutSeconds * 1000L).coerceAtLeast(1000L)
+    val fraction by produceState(initialValue = 0f, timeoutSeconds) {
+        while (isActive) {
+            val elapsed = SystemClock.elapsedRealtime() - startAt
+            // 逼近 0.95 后停住，避免看似完成却仍无内容；超时后由重试按钮接管。
+            value = (elapsed.toFloat() / totalMs).coerceIn(0f, 0.95f)
+            if (value >= 0.95f) break
+            delay(120)
+        }
+    }
+    Column(
+        modifier = modifier.padding(vertical = 12.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            s.historyLoading,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        LinearProgressIndicator(
+            progress = { fraction },
+            modifier = Modifier.fillMaxWidth().testTag("history-loading-progress"),
+            strokeWidth = 6.dp
         )
     }
 }

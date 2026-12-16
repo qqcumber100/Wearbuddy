@@ -22,6 +22,7 @@ interface LocalizedStrings {
     val taskCompleteNotifications: String
     val taskCompleted: String
     val historyUnavailable: String
+    val historyLoading: String
     val emptyTasks: String
     val notLoggedInHint: String
     val loginNow: String
@@ -71,6 +72,7 @@ interface LocalizedStrings {
     val chooseFile: String
     val imageLabel: String
     val paste: String
+    val newline: String
     // 项目页
     val addProjectTitle: String
     val addProjectButton: String
@@ -102,6 +104,8 @@ interface LocalizedStrings {
     val ttsSetting: String
     val hapticsSetting: String
     val storageSetting: String
+    val storagePermissionAction: String
+    val historyTimeoutSetting: String
     // 会话管理 / Agent / 签到
     val sessionsTitle: String
     val sessionsEmpty: String
@@ -223,6 +227,7 @@ private object ZhStrings : LocalizedStrings {
     override val taskCompleteNotifications = "任务完成通知"
     override val taskCompleted = "任务已完成"
     override val historyUnavailable = "会话暂未同步，正在重连"
+    override val historyLoading = "正在加载历史记录"
     override val notLoggedInHint = "登录后即可下发云端任务"
     override val loginNow = "立即登录"
     override val statusThinking = "思考中"
@@ -269,6 +274,7 @@ private object ZhStrings : LocalizedStrings {
     override val chooseFile = "选择文件"
     override val imageLabel = "图片"
     override val paste = "粘贴"
+    override val newline = "换行"
     override val addProjectTitle = "新建项目"
     override val addProjectButton = "添加项目"
     override val projectName = "项目名称"
@@ -298,6 +304,8 @@ private object ZhStrings : LocalizedStrings {
     override val ttsSetting = "朗读设置"
     override val hapticsSetting = "触感反馈"
     override val storageSetting = "存储空间"
+    override val storagePermissionAction = "授权浏览手表文件"
+    override val historyTimeoutSetting = "历史加载超时"
     override val sessionsTitle = "会话管理"
     override val sessionsEmpty = "还没有云端会话"
     override val sessionsHint = "点选会话后可归档或删除"
@@ -423,6 +431,7 @@ private object EnStrings : LocalizedStrings {
     override val taskCompleteNotifications = "Task completion notifications"
     override val taskCompleted = "Task completed"
     override val historyUnavailable = "Chat not synced. Reconnecting…"
+    override val historyLoading = "Loading chat history"
     override val notLoggedInHint = "Sign in to dispatch cloud tasks"
     override val loginNow = "Sign in"
     override val statusThinking = "Thinking"
@@ -469,6 +478,7 @@ private object EnStrings : LocalizedStrings {
     override val chooseFile = "Choose file"
     override val imageLabel = "Image"
     override val paste = "Paste"
+    override val newline = "New line"
     override val addProjectTitle = "New project"
     override val addProjectButton = "Add project"
     override val projectName = "Project name"
@@ -498,6 +508,8 @@ private object EnStrings : LocalizedStrings {
     override val ttsSetting = "Speak results"
     override val hapticsSetting = "Haptics"
     override val storageSetting = "Storage"
+    override val storagePermissionAction = "Allow storage access"
+    override val historyTimeoutSetting = "History load timeout"
     override val sessionsTitle = "Sessions"
     override val sessionsEmpty = "No cloud sessions yet"
     override val sessionsHint = "Tap a session to archive or delete"

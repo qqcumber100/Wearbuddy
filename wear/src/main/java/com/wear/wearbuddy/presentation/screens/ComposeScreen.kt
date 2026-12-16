@@ -173,6 +173,11 @@ fun ComposeScreen(
                         val clip = clipboard.getText()?.toString().orEmpty()
                         if (clip.isNotEmpty()) setText(text + clip)
                     }
+                    ComposeTool(s.newline, Modifier.weight(1f)) {
+                        haptic()
+                        setText(text + "\n")
+                        messageFocus.requestFocus()
+                    }
                 }
             }
 

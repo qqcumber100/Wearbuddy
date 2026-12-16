@@ -941,6 +941,9 @@ class WorkBuddyCloudClient(private val settings: CloudSettings) {
     private var lastRenewAt = 0L
     private var lastRenewFailedAt = 0L
 
+    /** 会话历史加载超时（毫秒），来自设置页配置。 */
+    private fun historyTimeoutMs(): Int = settings.historyTimeoutSeconds * 1000
+
     // ---------- 内部：常驻 ACP 连接 ----------
 
     inner class AcpLink internal constructor(
@@ -1024,10 +1027,13 @@ class WorkBuddyCloudClient(private val settings: CloudSettings) {
         }
 
         internal fun initialize(session: Session) {
+            // 历史回放（session/load）在会话很长或网络慢时可能超过默认的 15 秒。
+            // 使用设置里可调的历史加载超时，避免对话历史始终加载不出来。
+            val timeout = historyTimeoutMs()
             rpc("initialize", JSONObject().put("protocolVersion", 1).put("clientCapabilities", JSONObject()
-                .put("fs", JSONObject().put("readTextFile", false).put("writeTextFile", false))))
+                .put("fs", JSONObject().put("readTextFile", false).put("writeTextFile", false))), timeout)
             rpc(ACP_LOAD, JSONObject().put("sessionId", session.sessionId)
-                .put("cwd", session.cwd ?: "/workspace").put("mcpServers", JSONArray()))
+                .put("cwd", session.cwd ?: "/workspace").put("mcpServers", JSONArray()), timeout)
         }
 
         @Volatile

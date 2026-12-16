@@ -85,6 +85,7 @@ import com.wear.wearbuddy.presentation.TaskNotifications
 import com.wear.wearbuddy.presentation.formatPoints
 import com.wear.wearbuddy.presentation.maskPhone
 import com.wear.wearbuddy.presentation.rememberClickHaptic
+import com.wear.wearbuddy.presentation.stringsOf
 import com.wear.wearbuddy.vm.AppViewModel
 import com.wear.wearbuddy.vm.UiState
 import androidx.compose.runtime.collectAsState
@@ -190,6 +191,10 @@ internal fun SettingsContent(state: UiState, actions: AppViewModel, modifier: Mo
                 item { Preference(s.language, { dialog = "language" }, icon = Icons.Rounded.Language,
                     value = if (state.language == CloudSettings.LANG_EN) s.langEn else s.langZh) }
                 item { Preference(s.fontSize, { dialog = "font" }, icon = Icons.Rounded.FontDownload, value = fontName(state.fontScale)) }
+                item {
+                    Preference(s.historyTimeoutSetting, { dialog = "timeout" }, icon = Icons.Rounded.History,
+                        value = historyTimeoutName(state.historyTimeoutSeconds))
+                }
                 item {
                     Preference(s.taskCompleteNotifications, {
                         notifications.createChannel(state.language)
@@ -321,6 +326,19 @@ internal fun SettingsContent(state: UiState, actions: AppViewModel, modifier: Mo
             onDismiss = { dialog = null }
         )
 
+        "timeout" -> OptionDialog(
+            title = s.historyTimeoutSetting,
+            options = HISTORY_TIMEOUT_OPTIONS.map { seconds ->
+                (if (state.language == CloudSettings.LANG_EN) "$seconds s" else "$seconds 秒") to seconds.toString()
+            },
+            current = state.historyTimeoutSeconds.toString(),
+            onPick = { picked ->
+                picked.toIntOrNull()?.let(actions::setHistoryTimeout)
+                dialog = null
+            },
+            onDismiss = { dialog = null }
+        )
+
     }
 }
 
@@ -337,6 +355,13 @@ private fun fontName(scale: String): String {
         else -> s.fontStandard
     }
 }
+
+@Composable
+private fun historyTimeoutName(seconds: Int): String =
+    if (LocalStrings.current === stringsOf(CloudSettings.LANG_EN)) "$seconds s" else "$seconds 秒"
+
+/** 供设置页选择的常用超时档位，均落在 CloudSettings 允许范围内。 */
+private val HISTORY_TIMEOUT_OPTIONS = listOf(15, 30, 60, 120, 300)
 
 /** 未登录时的引导卡片。 */
 @Composable
