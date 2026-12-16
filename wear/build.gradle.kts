@@ -20,8 +20,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.wear.wearbuddy"
-        buildConfigField("String", "UPDATE_REPOSITORY", "\"Oride-it/Wearbuddy\"")
+        applicationId = "com.qqcumber.wearbuddy"
+        buildConfigField("String", "UPDATE_REPOSITORY", "\"qqcumber100/Wearbuddy\"")
         // Android 8.0 = API 26
         minSdk = 26
         targetSdk = 37
